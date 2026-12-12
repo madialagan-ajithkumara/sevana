@@ -4,6 +4,6 @@
   "private": true,
   "description": "Sevana HR & Payroll pitch site (static)",
   "scripts": {
-    "build": "echo \"Static site - no build needed\""
+    "build": "rm -rf dist && mkdir -p dist && cp -r index.html app.html assets dist/"
   }
 }
