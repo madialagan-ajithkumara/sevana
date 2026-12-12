@@ -21,7 +21,7 @@
   const NAMES = ["Nimali Perera", "Kasun Jayawardena", "Tharushi Fernando", "Arjun Selvarajah", "Fathima Rizna", "Dinesh Wickramasinghe", "Priya Navaratnam", "Mohamed Rizwan", "Sanduni Silva", "Ruwan Bandara", "Kavitha Ganeshan", "Chamara Rathnayake", "Ishara de Alwis", "Shehan Gunawardena", "Yasmin Hameed", "Lahiru Karunaratne", "Vithya Sivakumar", "Nuwan Herath", "Anushka Dias", "Rohan Pieris", "Malsha Ekanayake", "Suresh Thambiah", "Hiruni Wijesinghe", "Imran Farook", "Gayan Abeysekara", "Nadeesha Kumari", "Pradeep Rajapaksha", "Thilini Senanayake", "Kajan Mahendran", "Amaya Gunasekara", "Zainab Marikar", "Dulaj Weerasinghe", "Sachini Amarasinghe", "Ranjith Kumar", "Oshadi Liyanage", "Brandon Jansz", "Nethmi Hettiarachchi", "Tharindu Mendis", "Shalini Rajendran", "Asela Dissanayake", "Rashmi Pathirana", "Keshan Fonseka", "Ayesha Lafir", "Pubudu Samarakoon", "Janani Murugesu"];
   const TITLES = { Finance: ["Accountant", "Senior Accountant", "Accounts Executive"], Operations: ["Operations Executive", "Supervisor", "Operations Manager"], Sales: ["Sales Executive", "Key Account Manager"], Quality: ["QA Officer", "QA Lead"], HR: ["HR Executive", "HR Manager"], Fleet: ["Driver", "Fleet Coordinator", "Fleet Manager"], Warehouse: ["Storekeeper", "Warehouse Assistant", "Warehouse Lead"], "Customer Care": ["Customer Care Agent", "Team Lead"], Delivery: ["Process Associate", "Senior Associate", "Team Lead"], IT: ["Support Engineer", "DevOps Engineer"], People: ["Talent Partner", "People Lead"] };
   const BANKS = ["BOC", "People's Bank", "Commercial Bank", "HNB", "Sampath", "NSB", "Seylan"];
-  const COLORS = [["#E4F2EC", "#15695F"], ["#FFE6BD", "#7A4A00"], ["#E5EDFA", "#2F5DA8"], ["#F6E3F0", "#8A2F6B"], ["#EDE7FB", "#5B3FA8"]];
+  const COLORS = [["#DBEAFE", "#1D4ED8"], ["#DCFCE7", "#166534"], ["#FEF3C7", "#92400E"], ["#FCE7F3", "#9D174D"], ["#EDE9FE", "#5B21B6"]];
 
   let nameIdx = 0, empNo = 1;
   const EMP = {};
@@ -56,7 +56,7 @@
   })));
 
   const MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
-  const S = { role: null, co: "cle", month: "2026-12", view: "overview", lang: "en", brand: "#0F4C45", me: "EMP-0001" };
+  const S = { role: null, co: "cle", month: "2026-12", view: "overview", lang: "en", brand: "#0F172A", me: "EMP-0001" };
   const STAGES = [["Attendance", "Lock attendance & OT"], ["Worksheet", "Calculate & review"], ["Approval", "Manager sign-off"], ["Payslips", "Publish & pay"]];
   const co = () => COMPANIES.find((c) => c.id === S.co);
   const emps = () => EMP[S.co];
@@ -128,7 +128,7 @@
     const trend = MONTHS.map((m) => ({ m, v: t.gross * monthFactor(m) }));
     const max = Math.max(...trend.map((x) => x.v));
     const byDept = {}; list.forEach((e) => (byDept[e.dept] = (byDept[e.dept] || 0) + P.compute(e).employerCost));
-    const dc = ["#15695F", "#F2A93B", "#2F5DA8", "#8A2F6B", "#5B3FA8"];
+    const dc = ["#2563EB", "#16A34A", "#F59E0B", "#7C3AED", "#0EA5E9"];
     const dsum = Object.values(byDept).reduce((a, b) => a + b, 0);
     let acc = 0;
     const arcs = Object.entries(byDept).map(([d, v], i) => { const a = v / dsum; const s = `<circle r="15.9" cx="20" cy="20" fill="none" stroke="${dc[i % 5]}" stroke-width="6" stroke-dasharray="${a * 100} ${100 - a * 100}" stroke-dashoffset="${25 - acc * 100}"/>`; acc += a; return s; }).join("");
@@ -150,7 +150,7 @@
         <div class="box"><h3>Six-month payroll trend <span class="pill p-gray">Gross, LKR</span></h3>
           <div class="bars">${trend.map((x) => `<div class="bar"><div class="col ${x.m === S.month ? "cur" : ""}" style="height:${(x.v / max) * 82}%"><em>${mm(x.v)}</em></div><small>${monthShort(x.m)}</small></div>`).join("")}</div></div>
         <div class="box"><h3>Cost by department</h3>
-          <div class="donut"><svg viewBox="0 0 40 40" width="150" height="150" style="transform:rotate(-90deg)"><circle r="15.9" cx="20" cy="20" fill="none" stroke="#EEF2F1" stroke-width="6"/>${arcs}</svg>
+          <div class="donut"><svg viewBox="0 0 40 40" width="150" height="150" style="transform:rotate(-90deg)"><circle r="15.9" cx="20" cy="20" fill="none" stroke="#F1F5F9" stroke-width="6"/>${arcs}</svg>
           <div class="legend">${Object.entries(byDept).map(([d, v], i) => `<span><i style="background:${dc[i % 5]}"></i>${esc(d)} <b style="margin-left:auto;padding-left:10px">${Math.round((v / dsum) * 100)}%</b></span>`).join("")}</div></div></div>
       </div>
       <div class="grid g3">
@@ -250,7 +250,7 @@
         <td class="n"><input class="cell" style="width:60px" data-k="otHours" data-id="${e.id}" type="number" min="0" value="${e.otHours}" aria-label="OT hours for ${esc(e.name)}"></td>
         <td class="n">${f(r.ot)}</td><td class="n"><b>${f(r.gross)}</b></td><td class="n">${f(r.epf8)}</td><td class="n">${f(r.apit)}</td>
         <td class="n"><input class="cell" data-k="loan" data-id="${e.id}" type="number" min="0" step="500" value="${e.loan}" aria-label="Loan for ${esc(e.name)}"></td>
-        <td class="n"><b style="color:var(--teal)">${f(r.net)}</b></td><td class="n">${f(r.epf12)}</td><td class="n">${f(r.etf3)}</td></tr>`; }).join("");
+        <td class="n"><b style="color:var(--green-ink)">${f(r.net)}</b></td><td class="n">${f(r.epf12)}</td><td class="n">${f(r.etf3)}</td></tr>`; }).join("");
       const t = totals();
       $("#wfoot").innerHTML = `<tr><td>Total · ${emps().length} employees</td><td class="n">${f(t.basic)}</td><td class="n">${f(t.allowance)}</td><td></td><td class="n">${f(t.ot)}</td><td class="n">${f(t.gross)}</td><td class="n">${f(t.epf8)}</td><td class="n">${f(t.apit)}</td><td class="n">${f(t.loan)}</td><td class="n">${f(t.net)}</td><td class="n">${f(t.epf12)}</td><td class="n">${f(t.etf3)}</td></tr>`;
       $$("input.cell").forEach((inp) => (inp.onchange = () => { emps().find((e) => e.id === inp.dataset.id)[inp.dataset.k] = Math.max(0, +inp.value || 0); draw(); }));
@@ -371,7 +371,7 @@
     const mine = LEAVE_REQ.filter((x) => x.emp === e.id);
     $("#view").innerHTML = `<h2 style="margin:0 0 4px;font-size:1.5rem">Hi ${esc(e.name.split(" ")[0])} 👋</h2><p style="color:var(--muted);margin:0 0 18px">${esc(e.title)} · Ceylon Leaf Exports</p>
       <div class="grid g3" style="margin-bottom:16px">
-        <div class="box stat" style="background:var(--teal);color:#fff;border:0"><span style="color:#CFE8DE">Net pay · ${monthName(S.month)}</span><b>LKR ${f(r.net)}</b><button class="btn btn-a btn-s" id="vs" style="margin-top:8px">View payslip</button></div>
+        <div class="box stat" style="background:linear-gradient(160deg,#0F172A,#1E3A8A);color:#fff;border:0"><span style="color:#BFDBFE">Net pay · ${monthName(S.month)}</span><b>LKR ${f(r.net)}</b><button class="btn btn-a btn-s" id="vs" style="margin-top:8px">View payslip</button></div>
         <div class="box stat"><span>Annual leave left</span><b>${e.leave.annual} days</b><small style="color:var(--muted)">Casual ${e.leave.casual} · Medical ${e.leave.medical}</small></div>
         <div class="box stat"><span>EPF contributed this year</span><b>LKR ${f((r.epf8 + r.epf12) * 12)}</b><small style="color:var(--muted)">Employee 8% + employer 12%</small></div></div>
       <div class="grid g2"><div class="box"><h3>Request time off</h3><form class="form" id="lf">
