@@ -1,0 +1,9 @@
+{
+  "name": "sevana-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sevana HR & Payroll pitch site (static)",
+  "scripts": {
+    "build": "echo \"Static site - no build needed\""
+  }
+}
