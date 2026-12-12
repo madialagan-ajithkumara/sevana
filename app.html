@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sevana Workspace · Demo</title>
 <meta name="claude:search" content="Interactive demo workspace for an HR and payroll app. Choose an admin or employee role, then explore a dashboard, salary worksheet with approvals, payslips in English, Sinhala and Tamil, attendance grid, leave approvals and settings. Fictional sample data.">
-<meta name="theme-color" content="#1D4ED8">
+<meta name="theme-color" content="#8E1F2F">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
@@ -19,18 +19,19 @@
   <div class="login-art">
     <a href="index.html" style="display:flex;gap:10px;align-items:center;color:#fff;text-decoration:none;font-weight:800;font-size:1.15rem"><img src="assets/img/logo.svg" width="34" alt="">Sevana</a>
     <div>
-      <h1>Good to see you. Payday is under control.</h1>
-      <p>This is an interactive demo with fictional companies and employees. Click around freely. Nothing you change is saved.</p>
+      <h1 data-t="lg_h">Ayubowan! Payday is under control.</h1>
+      <p data-t="lg_p">A demo with sample companies and staff. Click anything. Nothing is saved.</p>
     </div>
-    <small style="color:#93C5FD;position:relative;z-index:1">Demo workspace · Sri Lanka statutory rules (EPF · ETF · APIT)</small>
+    <small style="color:#F5C451;position:relative;z-index:1">Demo workspace · Sri Lanka statutory rules (EPF · ETF · APIT)</small>
   </div>
   <div class="login-form">
     <div class="login-box">
-      <h2>Choose a demo role</h2>
-      <p style="color:var(--muted);margin:0 0 8px">See Sevana the way each person in your company would.</p>
-      <button class="role" data-role="admin"><span class="av">🧭</span><span><b>HR &amp; Payroll Admin</b><span>Run payroll, manage people, approve leave</span></span></button>
-      <button class="role" data-role="employee"><span class="av">🙂</span><span><b>Employee self-service</b><span>View payslips, leave balance, request time off</span></span></button>
-      <p style="font-size:.8rem;color:var(--muted);margin-top:22px">← <a href="index.html">Back to website</a></p>
+      <div class="tlang" style="margin-bottom:18px"><button data-l="en">EN</button><button data-l="si">සිං</button><button data-l="ta">தமி</button></div>
+      <h2 data-t="lg_choose">Choose how to look around</h2>
+      
+      <button class="role" data-role="admin"><span class="av" style="background:#FBEDEE;color:#8E1F2F">👩‍💼</span><span><b data-t="r_admin">HR &amp; Payroll Admin</b><span data-t="r_admin_s">Run payroll, manage staff, approve leave</span></span></button>
+      <button class="role" data-role="employee"><span class="av" style="background:#E3F3E8">🙂</span><span><b data-t="r_emp">Employee</b><span data-t="r_emp_s">See payslips and request leave</span></span></button>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:22px"><a href="index.html" data-t="back">← Back to website</a></p>
     </div>
   </div>
 </section>
@@ -39,16 +40,16 @@
 <div class="shell hidden" id="shell">
   <aside class="side" id="side">
     <a class="brand" href="index.html"><img src="assets/img/logo.svg" alt="">Sevana</a>
-    <div class="co-switch" id="coSwitchWrap"><label for="coSwitch">Company</label><select id="coSwitch"></select></div>
+    <div class="co-switch" id="coSwitchWrap"><label for="coSwitch" data-t="company">Company</label><select id="coSwitch"></select></div>
     <nav id="nav"></nav>
-    <div class="side-foot"><b style="color:var(--ink)">Demo mode</b><br>Fictional data, nothing is saved. <a href="#" id="logout" style="color:var(--teal-2)">Switch role</a></div>
+    <div class="side-foot"><b style="color:var(--ink)" data-t="demo_mode">Demo mode</b><br><span data-t="demo_mode_s">Sample data, nothing is saved.</span> <a href="#" id="logout" style="color:var(--teal-2)" data-t="switch_role">Switch role</a></div>
   </aside>
   <div class="main">
     <header class="topbar">
       <button class="burger" id="burger" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <h1 id="pageTitle">Overview</h1>
       <span class="sp"></span>
-      <span class="demo-flag">DEMO DATA</span>
+      <div class="tlang"><button data-l="en">EN</button><button data-l="si">සිං</button><button data-l="ta">தமி</button></div>
       <select class="month" id="month" aria-label="Payroll month"></select>
       <div class="me"><i id="meAv">HR</i><span id="meName">Dilani Fonseka</span></div>
     </header>

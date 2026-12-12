@@ -21,7 +21,7 @@
   const NAMES = ["Nimali Perera", "Kasun Jayawardena", "Tharushi Fernando", "Arjun Selvarajah", "Fathima Rizna", "Dinesh Wickramasinghe", "Priya Navaratnam", "Mohamed Rizwan", "Sanduni Silva", "Ruwan Bandara", "Kavitha Ganeshan", "Chamara Rathnayake", "Ishara de Alwis", "Shehan Gunawardena", "Yasmin Hameed", "Lahiru Karunaratne", "Vithya Sivakumar", "Nuwan Herath", "Anushka Dias", "Rohan Pieris", "Malsha Ekanayake", "Suresh Thambiah", "Hiruni Wijesinghe", "Imran Farook", "Gayan Abeysekara", "Nadeesha Kumari", "Pradeep Rajapaksha", "Thilini Senanayake", "Kajan Mahendran", "Amaya Gunasekara", "Zainab Marikar", "Dulaj Weerasinghe", "Sachini Amarasinghe", "Ranjith Kumar", "Oshadi Liyanage", "Brandon Jansz", "Nethmi Hettiarachchi", "Tharindu Mendis", "Shalini Rajendran", "Asela Dissanayake", "Rashmi Pathirana", "Keshan Fonseka", "Ayesha Lafir", "Pubudu Samarakoon", "Janani Murugesu"];
   const TITLES = { Finance: ["Accountant", "Senior Accountant", "Accounts Executive"], Operations: ["Operations Executive", "Supervisor", "Operations Manager"], Sales: ["Sales Executive", "Key Account Manager"], Quality: ["QA Officer", "QA Lead"], HR: ["HR Executive", "HR Manager"], Fleet: ["Driver", "Fleet Coordinator", "Fleet Manager"], Warehouse: ["Storekeeper", "Warehouse Assistant", "Warehouse Lead"], "Customer Care": ["Customer Care Agent", "Team Lead"], Delivery: ["Process Associate", "Senior Associate", "Team Lead"], IT: ["Support Engineer", "DevOps Engineer"], People: ["Talent Partner", "People Lead"] };
   const BANKS = ["BOC", "People's Bank", "Commercial Bank", "HNB", "Sampath", "NSB", "Seylan"];
-  const COLORS = [["#DBEAFE", "#1D4ED8"], ["#DCFCE7", "#166534"], ["#FEF3C7", "#92400E"], ["#FCE7F3", "#9D174D"], ["#EDE9FE", "#5B21B6"]];
+  const COLORS = [["#FBEDEE", "#8E1F2F"], ["#FDF1D6", "#8A5A00"], ["#E3F3E8", "#1F5C39"], ["#E8EEF8", "#2F5DA8"], ["#F3E8F5", "#6B2D7A"]];
 
   let nameIdx = 0, empNo = 1;
   const EMP = {};
@@ -56,7 +56,9 @@
   })));
 
   const MONTHS = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
-  const S = { role: null, co: "cle", month: "2026-12", view: "overview", lang: "en", brand: "#0F172A", me: "EMP-0001" };
+  const S = { role: null, co: "cle", month: "2026-12", view: "overview", lang: "en", brand: "#8E1F2F", me: "EMP-0001", details: false };
+  try { S.lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("sevana-lang") || "en"; } catch (e) {}
+  if (!["en", "si", "ta"].includes(S.lang)) S.lang = "en";
   const STAGES = [["Attendance", "Lock attendance & OT"], ["Worksheet", "Calculate & review"], ["Approval", "Manager sign-off"], ["Payslips", "Publish & pay"]];
   const co = () => COMPANIES.find((c) => c.id === S.co);
   const emps = () => EMP[S.co];
@@ -87,26 +89,75 @@
   };
   const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
-  const NAV = {
-    admin: [["h", "Workspace"], ["overview", "Overview", "overview"], ["employees", "Employees", "people"], ["h", "Payroll"], ["payroll", "Payroll run", "payroll"], ["payslips", "Payslips", "slip"], ["h", "Time"], ["attendance", "Attendance", "att"], ["leave", "Leave", "leave", () => LEAVE_REQ.filter((r) => r.co === S.co && r.status === "Pending").length || ""], ["h", "Admin"], ["settings", "Settings", "settings"]],
-    employee: [["h", "My workspace"], ["me", "Home", "overview"], ["mypayslips", "My payslips", "slip"], ["myleave", "My leave", "leave"], ["profile", "Profile", "user"]],
+
+  /* ---------- app language ---------- */
+  const A = {
+    en: { ws: "Workspace", payroll_h: "Payroll", time: "Time", admin: "Admin", myws: "My workspace",
+      overview: "Home", employees: "Employees", payroll: "Payroll run", payslips: "Payslips", attendance: "Attendance", leave: "Leave", settings: "Settings", me: "Home", mypayslips: "My payslips", myleave: "My leave", profile: "My profile",
+      hello: "Ayubowan, Dilani", hello_sub: "What would you like to do today?", a_run: "Run {m} payroll", a_run_s: "Step {n} of 4: {stage}", a_done: "Payroll is done ✓", a_done_s: "Paid and closed",
+      a_add: "Add employee", a_add_s: "New joiner? Add them in a minute", a_leave: "Approve leave", a_leave_s: "{n} waiting for you", a_slip: "Payslips", a_slip_s: "View, print or send",
+      k_staff: "Staff", k_net: "Salaries to bank", k_gov: "To EPF, ETF & IRD", trend: "Last 6 months", pending: "Leave waiting", allcaught: "All caught up 🎉", approve: "Approve", viewall: "View all",
+      st0: "Attendance", st1: "Salary sheet", st2: "Approval", st3: "Payslips", sd0: "Lock attendance & OT", sd1: "Check salaries", sd2: "Manager approves", sd3: "Send & pay",
+      pr_next0: "Lock attendance", pr_next1: "Send for approval", pr_next2: "Approve payroll", pr_next3: "Send payslips & bank file", pr_reopen: "Edit again", pr_show: "Show EPF & tax details",
+      pr_export: "Download (CSV)", pr_bank: "Bank file", pr_hint_edit: "You can change allowances, OT hours and loans. Totals update instantly.", pr_hint_lock: "Locked while waiting for approval.", pr_hint_paid: "Paid and closed.",
+      pr_step: "Step {n} of 4", col_emp: "Employee", col_basic: "Basic", col_allow: "Allowances", col_ot: "OT hours", col_loan: "Loan", col_net: "Net pay", total: "Total",
+      lg_h: "Ayubowan! Payday is under control.", lg_p: "A demo with sample companies and staff. Click anything. Nothing is saved.", lg_choose: "Choose how to look around",
+      r_admin: "HR & Payroll Admin", r_admin_s: "Run payroll, manage staff, approve leave", r_emp: "Employee", r_emp_s: "See payslips and request leave", back: "← Back to website",
+      demo_mode: "Demo mode", demo_mode_s: "Sample data, nothing is saved.", switch_role: "Switch role", company: "Company" },
+    si: { ws: "වැඩබිම", payroll_h: "වැටුප්", time: "කාලය", admin: "පරිපාලන", myws: "මගේ වැඩබිම",
+      overview: "මුල් පිටුව", employees: "සේවකයින්", payroll: "වැටුප් ගණනය", payslips: "වැටුප් පත්‍රිකා", attendance: "පැමිණීම", leave: "නිවාඩු", settings: "සැකසුම්", me: "මුල් පිටුව", mypayslips: "මගේ වැටුප් පත්‍රිකා", myleave: "මගේ නිවාඩු", profile: "මගේ තොරතුරු",
+      hello: "ආයුබෝවන්, දිලානි", hello_sub: "අද ඔබට කුමක් කිරීමට අවශ්‍යද?", a_run: "{m} වැටුප් ගණනය කරන්න", a_run_s: "පියවර 4න් {n}: {stage}", a_done: "වැටුප් සම්පූර්ණයි ✓", a_done_s: "ගෙවා අවසන්",
+      a_add: "සේවකයෙකු එක් කරන්න", a_add_s: "නව සේවකයෙක්ද? විනාඩියකින් එක් කරන්න", a_leave: "නිවාඩු අනුමත කරන්න", a_leave_s: "ඉල්ලීම් {n}ක් බලාපොරොත්තුවෙන්", a_slip: "වැටුප් පත්‍රිකා", a_slip_s: "බලන්න, මුද්‍රණය හෝ යවන්න",
+      k_staff: "සේවකයින්", k_net: "බැංකුවට වැටුප්", k_gov: "EPF, ETF සහ IRD වෙත", trend: "පසුගිය මාස 6", pending: "අනුමැතිය බලාපොරොත්තු නිවාඩු", allcaught: "සියල්ල අවසන් 🎉", approve: "අනුමත කරන්න", viewall: "සියල්ල බලන්න",
+      st0: "පැමිණීම", st1: "වැටුප් පත්‍රය", st2: "අනුමැතිය", st3: "වැටුප් පත්‍රිකා", sd0: "පැමිණීම සහ අතිකාල අගුළු දමන්න", sd1: "වැටුප් පරීක්ෂා කරන්න", sd2: "කළමනාකරු අනුමත කරයි", sd3: "යවා ගෙවන්න",
+      pr_next0: "පැමිණීම අගුළු දමන්න", pr_next1: "අනුමැතියට යවන්න", pr_next2: "වැටුප් අනුමත කරන්න", pr_next3: "පත්‍රිකා සහ බැංකු ගොනුව යවන්න", pr_reopen: "නැවත සංස්කරණය", pr_show: "EPF සහ බදු විස්තර පෙන්වන්න",
+      pr_export: "බාගන්න (CSV)", pr_bank: "බැංකු ගොනුව", pr_hint_edit: "දීමනා, අතිකාල පැය සහ ණය වෙනස් කළ හැක. එකතුව වහාම යාවත්කාලීන වේ.", pr_hint_lock: "අනුමැතිය එනතුරු අගුළු දමා ඇත.", pr_hint_paid: "ගෙවා අවසන්.",
+      pr_step: "පියවර 4න් {n}", col_emp: "සේවකයා", col_basic: "මූලික", col_allow: "දීමනා", col_ot: "අතිකාල පැය", col_loan: "ණය", col_net: "ශුද්ධ වැටුප", total: "එකතුව",
+      lg_h: "ආයුබෝවන්! වැටුප් දිනය පාලනය යටතේ.", lg_p: "නියැදි සමාගම් සහ සේවකයින් සහිත ආදර්ශනයකි. ඕනෑම දෙයක් ක්ලික් කරන්න. කිසිවක් සුරැකෙන්නේ නැත.", lg_choose: "බලන ආකාරය තෝරන්න",
+      r_admin: "HR සහ වැටුප් පරිපාලක", r_admin_s: "වැටුප් ගණනය, කාර්ය මණ්ඩලය, නිවාඩු අනුමැතිය", r_emp: "සේවකයා", r_emp_s: "වැටුප් පත්‍රිකා බලන්න, නිවාඩු ඉල්ලන්න", back: "← වෙබ් අඩවියට",
+      demo_mode: "ආදර්ශන ප්‍රකාරය", demo_mode_s: "නියැදි දත්ත, කිසිවක් සුරැකෙන්නේ නැත.", switch_role: "භූමිකාව මාරු කරන්න", company: "සමාගම" },
+    ta: { ws: "பணியிடம்", payroll_h: "சம்பளம்", time: "நேரம்", admin: "நிர்வாகம்", myws: "எனது பணியிடம்",
+      overview: "முகப்பு", employees: "ஊழியர்கள்", payroll: "சம்பளக் கணக்கீடு", payslips: "சம்பளச் சீட்டுகள்", attendance: "வருகை", leave: "விடுப்பு", settings: "அமைப்புகள்", me: "முகப்பு", mypayslips: "எனது சம்பளச் சீட்டுகள்", myleave: "எனது விடுப்பு", profile: "எனது விவரம்",
+      hello: "வணக்கம், திலானி", hello_sub: "இன்று என்ன செய்ய விரும்புகிறீர்கள்?", a_run: "{m} சம்பளத்தைக் கணக்கிடுக", a_run_s: "படி {n} / 4: {stage}", a_done: "சம்பளம் முடிந்தது ✓", a_done_s: "செலுத்தி முடிந்தது",
+      a_add: "ஊழியரைச் சேர்க்க", a_add_s: "புதிய ஊழியரா? ஒரு நிமிடத்தில் சேர்க்கலாம்", a_leave: "விடுப்பை அனுமதிக்க", a_leave_s: "{n} கோரிக்கைகள் காத்திருக்கின்றன", a_slip: "சம்பளச் சீட்டுகள்", a_slip_s: "பார்க்க, அச்சிட அல்லது அனுப்ப",
+      k_staff: "ஊழியர்கள்", k_net: "வங்கிக்குச் சம்பளம்", k_gov: "EPF, ETF & IRD-க்கு", trend: "கடந்த 6 மாதங்கள்", pending: "காத்திருக்கும் விடுப்புகள்", allcaught: "அனைத்தும் முடிந்தது 🎉", approve: "அனுமதி", viewall: "அனைத்தையும் பார்க்க",
+      st0: "வருகை", st1: "சம்பளப் பட்டியல்", st2: "அனுமதி", st3: "சம்பளச் சீட்டுகள்", sd0: "வருகை & மேலதிக நேரத்தைப் பூட்டுக", sd1: "சம்பளத்தைச் சரிபார்க்க", sd2: "மேலாளர் அனுமதிப்பார்", sd3: "அனுப்பிச் செலுத்துக",
+      pr_next0: "வருகையைப் பூட்டுக", pr_next1: "அனுமதிக்கு அனுப்புக", pr_next2: "சம்பளத்தை அனுமதிக்க", pr_next3: "சீட்டுகள் & வங்கிக் கோப்பை அனுப்புக", pr_reopen: "மீண்டும் திருத்துக", pr_show: "EPF & வரி விவரங்களைக் காட்டு",
+      pr_export: "பதிவிறக்கு (CSV)", pr_bank: "வங்கிக் கோப்பு", pr_hint_edit: "கொடுப்பனவுகள், மேலதிக நேரம், கடன்களை மாற்றலாம். மொத்தம் உடனே புதுப்பிக்கப்படும்.", pr_hint_lock: "அனுமதிக்காகப் பூட்டப்பட்டுள்ளது.", pr_hint_paid: "செலுத்தி முடிந்தது.",
+      pr_step: "படி {n} / 4", col_emp: "ஊழியர்", col_basic: "அடிப்படை", col_allow: "கொடுப்பனவுகள்", col_ot: "மேலதிக நேரம்", col_loan: "கடன்", col_net: "நிகரச் சம்பளம்", total: "மொத்தம்",
+      lg_h: "வணக்கம்! சம்பள நாள் கட்டுப்பாட்டில் உள்ளது.", lg_p: "மாதிரி நிறுவனங்கள் மற்றும் ஊழியர்களுடன் ஒரு டெமோ. எதையும் கிளிக் செய்யுங்கள். எதுவும் சேமிக்கப்படாது.", lg_choose: "எப்படிப் பார்க்க விரும்புகிறீர்கள்",
+      r_admin: "HR & சம்பள நிர்வாகி", r_admin_s: "சம்பளம், ஊழியர்கள், விடுப்பு அனுமதி", r_emp: "ஊழியர்", r_emp_s: "சம்பளச் சீட்டுகளைப் பார்த்து விடுப்பு கோருக", back: "← இணையதளத்துக்குத் திரும்ப",
+      demo_mode: "டெமோ முறை", demo_mode_s: "மாதிரித் தரவு, எதுவும் சேமிக்கப்படாது.", switch_role: "பங்கை மாற்றுக", company: "நிறுவனம்" },
   };
-  const TITLES_V = { overview: "Overview", employees: "Employees", payroll: "Payroll run", payslips: "Payslips", attendance: "Attendance", leave: "Leave", settings: "Settings", me: "Home", mypayslips: "My payslips", myleave: "My leave", profile: "My profile" };
+  const t = (k, v = {}) => (A[S.lang][k] ?? A.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+  const loc = () => ({ en: "en-GB", si: "si-LK", ta: "ta-LK" }[S.lang]);
+  const monthLocal = (m) => new Date(m + "-01T00:00:00").toLocaleDateString(loc(), { month: "long" });
+  function applyStatic() {
+    document.documentElement.lang = S.lang;
+    $$("[data-t]").forEach((el) => (el.textContent = t(el.dataset.t)));
+    $$(".tlang button").forEach((b) => b.classList.toggle("on", b.dataset.l === S.lang));
+    try { localStorage.setItem("sevana-lang", S.lang); } catch (e) {}
+  }
+  const NAV = {
+    admin: [["h", "ws"], ["overview", "overview", "overview"], ["employees", "employees", "people"], ["h", "payroll_h"], ["payroll", "payroll", "payroll"], ["payslips", "payslips", "slip"], ["h", "time"], ["attendance", "attendance", "att"], ["leave", "leave", "leave", () => LEAVE_REQ.filter((r) => r.co === S.co && r.status === "Pending").length || ""], ["h", "admin"], ["settings", "settings", "settings"]],
+    employee: [["h", "myws"], ["me", "me", "overview"], ["mypayslips", "mypayslips", "slip"], ["myleave", "myleave", "leave"], ["profile", "profile", "user"]],
+  };
 
   /* ---------- shell ---------- */
   function renderNav() {
-    $("#nav").innerHTML = NAV[S.role].map((n) => n[0] === "h" ? `<div class="nav-h">${n[1]}</div>` :
-      `<button class="nav-i ${S.view === n[0] ? "on" : ""}" data-v="${n[0]}">${ico(n[2])}${n[1]}${n[3] && n[3]() ? `<span class="badge">${n[3]()}</span>` : ""}</button>`).join("");
+    $("#nav").innerHTML = NAV[S.role].map((n) => n[0] === "h" ? `<div class="nav-h">${t(n[1])}</div>` :
+      `<button class="nav-i ${S.view === n[0] ? "on" : ""}" data-v="${n[0]}">${ico(n[2])}${t(n[1])}${n[3] && n[3]() ? `<span class="badge">${n[3]()}</span>` : ""}</button>`).join("");
     $$("#nav .nav-i").forEach((b) => b.onclick = () => go(b.dataset.v));
   }
   function go(v) {
     S.view = v; location.hash = v;
-    $("#pageTitle").textContent = TITLES_V[v];
+    $("#pageTitle").textContent = t(v);
     $("#side").classList.remove("open");
     renderNav();
     VIEWS[v]();
-    $("#view").scrollTop = 0; scrollTo(0, 0);
+    scrollTo(0, 0);
   }
+
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600); }
   function modal(title, body, actions = "") {
     $("#modalRoot").innerHTML = `<div class="modal" id="mdl"><div class="modal-box" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-h"><h3>${title}</h3><div style="display:flex;gap:8px;align-items:center">${actions}<button class="btn btn-s" id="mClose" aria-label="Close">✕</button></div></div><div class="modal-b">${body}</div></div></div>`;
@@ -117,61 +168,38 @@
     return close;
   }
   const who = (e, sub) => `<div class="who"><span class="av" style="background:${e.col[0]};color:${e.col[1]}">${esc(initials(e.name))}</span><span>${esc(e.name)}<small>${esc(sub ?? e.id + " · " + e.title)}</small></span></div>`;
-  const stepper = () => `<div class="stepper">${STAGES.map((s, i) => `<div class="st ${i < stage() ? "done" : i === stage() ? "now" : ""}"><i></i><b>${i < stage() ? "✓ " : ""}${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`;
+  const stepper = () => `<div class="stepper">${[0, 1, 2, 3].map((i) => `<div class="st ${i < stage() ? "done" : i === stage() ? "now" : ""}"><i></i><b>${i < stage() ? "✓ " : ""}${t("st" + i)}</b><span>${t("sd" + i)}</span></div>`).join("")}</div>`;
 
   /* ---------- views: admin ---------- */
   const VIEWS = {};
 
   VIEWS.overview = () => {
-    const t = totals(), k = monthFactor(S.month), list = emps();
-    const prevF = monthFactor(MONTHS[Math.max(0, MONTHS.indexOf(S.month) - 1)]);
-    const trend = MONTHS.map((m) => ({ m, v: t.gross * monthFactor(m) }));
+    const tt = totals(), k = monthFactor(S.month), st = stage();
+    const trend = MONTHS.map((m) => ({ m, v: tt.net * monthFactor(m) }));
     const max = Math.max(...trend.map((x) => x.v));
-    const byDept = {}; list.forEach((e) => (byDept[e.dept] = (byDept[e.dept] || 0) + P.compute(e).employerCost));
-    const dc = ["#2563EB", "#16A34A", "#F59E0B", "#7C3AED", "#0EA5E9"];
-    const dsum = Object.values(byDept).reduce((a, b) => a + b, 0);
-    let acc = 0;
-    const arcs = Object.entries(byDept).map(([d, v], i) => { const a = v / dsum; const s = `<circle r="15.9" cx="20" cy="20" fill="none" stroke="${dc[i % 5]}" stroke-width="6" stroke-dasharray="${a * 100} ${100 - a * 100}" stroke-dashoffset="${25 - acc * 100}"/>`; acc += a; return s; }).join("");
     const pend = LEAVE_REQ.filter((r) => r.co === S.co && r.status === "Pending");
-    const noOt = list.filter((e) => e.otHours > 15).length;
+    const svg = (k2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k2]}</svg>`;
     $("#view").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px">
-        <div><div style="color:var(--muted);font-weight:600">${esc(co().name)}</div><h2 style="margin:2px 0 0;font-size:1.5rem">${monthName(S.month)} payroll</h2></div>
-        ${isCur() && stage() < 4 ? `<button class="btn btn-a" data-go="payroll">Continue payroll: ${STAGES[stage()][0]} →</button>` : `<span class="pill p-green">✓ Paid &amp; filed</span>`}
+      <h2 class="hello">${t("hello")}</h2><p style="color:var(--muted);margin:0">${t("hello_sub")} · ${esc(co().name)}</p>
+      <div class="acts">
+        <button class="act main" data-go="payroll"><span class="ic">${svg("payroll")}</span><span><b>${st < 4 ? t("a_run", { m: monthLocal(S.month) }) : t("a_done")}</b><span>${st < 4 ? t("a_run_s", { n: st + 1, stage: t("st" + st) }) : t("a_done_s")}</span></span></button>
+        <button class="act" data-go="employees" data-add><span class="ic">${svg("people")}</span><span><b>${t("a_add")}</b><span>${t("a_add_s")}</span></span></button>
+        <button class="act" data-go="leave"><span class="ic">${svg("leave")}</span><span><b>${t("a_leave")}</b><span>${t("a_leave_s", { n: pend.length })}</span></span></button>
+        <button class="act" data-go="payslips"><span class="ic">${svg("slip")}</span><span><b>${t("a_slip")}</b><span>${t("a_slip_s")}</span></span></button>
       </div>
-      ${stepper()}
-      <div class="grid g4" style="margin-bottom:16px">
-        <div class="box stat"><span>Active employees</span><b>${list.length}</b><small class="up">+${Math.max(1, Math.round(list.length * 0.06))} this quarter</small></div>
-        <div class="box stat"><span>Gross payroll</span><b>LKR ${mm(t.gross * k)}</b><small class="up">▲ ${((k / prevF - 1) * 100 || 0).toFixed(1)}% vs last month</small></div>
-        <div class="box stat"><span>Net to bank</span><b>LKR ${mm(t.net * k)}</b><small style="color:var(--muted)">${list.length} bank transfers</small></div>
-        <div class="box stat"><span>EPF + ETF + APIT to remit</span><b>LKR ${mm((t.epf8 + t.epf12 + t.etf3 + t.apit) * k)}</b><small style="color:var(--muted)">for ${monthName(S.month)}</small></div>
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="box stat"><span>${t("k_staff")}</span><b>${emps().length}</b></div>
+        <div class="box stat"><span>${t("k_net")}</span><b style="color:var(--green)">LKR ${mm(tt.net * k)}</b></div>
+        <div class="box stat"><span>${t("k_gov")}</span><b>LKR ${mm((tt.epf8 + tt.epf12 + tt.etf3 + tt.apit) * k)}</b></div>
       </div>
-      <div class="grid g2" style="margin-bottom:16px">
-        <div class="box"><h3>Six-month payroll trend <span class="pill p-gray">Gross, LKR</span></h3>
-          <div class="bars">${trend.map((x) => `<div class="bar"><div class="col ${x.m === S.month ? "cur" : ""}" style="height:${(x.v / max) * 82}%"><em>${mm(x.v)}</em></div><small>${monthShort(x.m)}</small></div>`).join("")}</div></div>
-        <div class="box"><h3>Cost by department</h3>
-          <div class="donut"><svg viewBox="0 0 40 40" width="150" height="150" style="transform:rotate(-90deg)"><circle r="15.9" cx="20" cy="20" fill="none" stroke="#F1F5F9" stroke-width="6"/>${arcs}</svg>
-          <div class="legend">${Object.entries(byDept).map(([d, v], i) => `<span><i style="background:${dc[i % 5]}"></i>${esc(d)} <b style="margin-left:auto;padding-left:10px">${Math.round((v / dsum) * 100)}%</b></span>`).join("")}</div></div></div>
-      </div>
-      <div class="grid g3">
-        <div class="box"><h3>Statutory totals <span class="pill p-gray">${monthShort(S.month)}</span></h3>
-          <div class="list">
-            <div class="li"><div class="t"><b>EPF: employee 8%</b><span>Deducted from salaries</span></div><b>${f(t.epf8 * k)}</b></div>
-            <div class="li"><div class="t"><b>EPF: employer 12%</b><span>Company contribution</span></div><b>${f(t.epf12 * k)}</b></div>
-            <div class="li"><div class="t"><b>ETF: employer 3%</b><span>Company contribution</span></div><b>${f(t.etf3 * k)}</b></div>
-            <div class="li"><div class="t"><b>APIT</b><span>IRD Table 01</span></div><b>${f(t.apit * k)}</b></div>
-          </div></div>
-        <div class="box"><h3>Leave awaiting approval <button class="btn btn-s" data-go="leave">View all</button></h3>
-          <div class="list">${pend.length ? pend.map((r) => `<div class="li"><div class="t"><b>${esc(r.name)}</b><span>${r.type} · ${r.days} day${r.days > 1 ? "s" : ""} from ${r.from}</span></div><button class="btn btn-s btn-p" data-approve="${r.emp}">Approve</button></div>`).join("") : `<div class="empty">All caught up 🎉</div>`}</div></div>
-        <div class="box"><h3>Needs attention</h3>
-          <div class="list">
-            ${noOt ? `<div class="li"><span class="pill p-amber">OT</span><div class="t"><b>${noOt} employee${noOt > 1 ? "s" : ""} above 15 OT hours</b><span>Review before approval</span></div></div>` : ""}
-            <div class="li"><span class="pill p-blue">Tax</span><div class="t"><b>Budget 2027 APIT proposal</b><span>New tables expected from 1 April 2027</span></div></div>
-            <div class="li"><span class="pill p-green">EPF</span><div class="t"><b>Remit EPF &amp; ETF for ${monthShort(S.month)}</b><span>Use the statutory summary in Payroll run</span></div></div>
-          </div></div>
+      <div class="grid g2">
+        <div class="box"><h3>${t("trend")}</h3>
+          <div class="bars">${trend.map((x) => `<div class="bar"><div class="col ${x.m === S.month ? "cur" : ""}" style="height:${(x.v / max) * 82}%"><em>${mm(x.v)}</em></div><small>${new Date(x.m + "-01T00:00:00").toLocaleDateString(loc(), { month: "short" })}</small></div>`).join("")}</div></div>
+        <div class="box"><h3>${t("pending")} ${pend.length ? `<button class="btn btn-s" data-go="leave">${t("viewall")}</button>` : ""}</h3>
+          <div class="list">${pend.length ? pend.map((r) => `<div class="li"><div class="t"><b>${esc(r.name)}</b><span>${r.type} · ${r.days} · ${r.from}</span></div><button class="btn btn-s btn-p" data-approve="${r.emp}">${t("approve")}</button></div>`).join("") : `<div class="empty">${t("allcaught")}</div>`}</div></div>
       </div>`;
-    $$("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
-    $$("[data-approve]").forEach((b) => (b.onclick = () => { LEAVE_REQ.find((r) => r.emp === b.dataset.approve && r.status === "Pending").status = "Approved"; toast("Leave approved and the employee has been notified"); renderNav(); VIEWS.overview(); }));
+    $$("[data-go]").forEach((b) => (b.onclick = () => { go(b.dataset.go); if (b.hasAttribute("data-add")) addEmployee(); }));
+    $$("[data-approve]").forEach((b) => (b.onclick = () => { LEAVE_REQ.find((r) => r.emp === b.dataset.approve && r.status === "Pending").status = "Approved"; toast("✓"); renderNav(); VIEWS.overview(); }));
   };
 
   VIEWS.employees = () => {
@@ -235,31 +263,34 @@
 
   VIEWS.payroll = () => {
     const st = stage(), editable = st <= 1 && isCur();
-    const act = !isCur() ? "" : st === 0 ? `<button class="btn btn-a" data-adv>Lock attendance &amp; calculate →</button>` : st === 1 ? `<button class="btn btn-a" data-adv>Submit for approval →</button>` : st === 2 ? `<button class="btn" data-back>Reopen worksheet</button><button class="btn btn-a" data-adv>Approve payroll ✓</button>` : st === 3 ? `<button class="btn btn-a" data-adv>Publish payslips &amp; bank file →</button>` : "";
-    $("#view").innerHTML = `${stepper()}
-      <div class="toolbar"><div><b style="font-size:1.05rem">Salary worksheet · ${monthName(S.month)}</b><div style="color:var(--muted);font-size:.85rem">${editable ? "Edit allowances, OT hours and loans. Everything else recalculates instantly." : st >= 4 ? "This payroll is paid and locked." : "Locked for review. Reopen to make changes."}</div></div>
-        <span class="sp"></span><button class="btn" id="csvW">Export worksheet</button><button class="btn" id="bank">Bank transfer file</button>${act}</div>
-      <div class="tbl-wrap ${editable ? "" : "locked"}"><table><thead><tr>
-        <th>Employee</th><th class="n">Basic</th><th class="n">Allowances</th><th class="n">OT hrs</th><th class="n">OT pay</th><th class="n">Gross</th><th class="n">EPF 8%</th><th class="n">APIT</th><th class="n">Loan</th><th class="n">Net pay</th><th class="n">EPF 12%</th><th class="n">ETF 3%</th></tr></thead>
-        <tbody id="wrows"></tbody><tfoot id="wfoot"></tfoot></table></div>
-      <p style="color:var(--muted);font-size:.8rem;margin-top:10px">OT = basic ÷ ${P.RULES.otDivisor} × ${P.RULES.otMultiplier} per hour · EPF/ETF on basic salary · APIT per IRD Table 01 (effective ${P.RULES.effectiveFrom}).</p>`;
+    const nextBtn = isCur() && st < 4 ? `${st === 2 ? `<button class="btn" data-back>${t("pr_reopen")}</button>` : ""}<button class="btn btn-a" data-adv>${t("pr_next" + st)} →</button>` : "";
+    const hint = editable ? t("pr_hint_edit") : st >= 4 ? t("pr_hint_paid") : t("pr_hint_lock");
+    $("#view").innerHTML = `
+      <div class="big-step"><span class="num">${Math.min(st + 1, 4)}</span><div class="t"><b>${st < 4 ? t("pr_step", { n: st + 1 }) + " · " + t("st" + st) : t("a_done")}</b><span>${monthName(S.month)} · ${hint}</span></div>${nextBtn}</div>
+      ${stepper()}
+      <div class="toolbar"><label class="switch"><input type="checkbox" id="det" ${S.details ? "checked" : ""}> ${t("pr_show")}</label><span class="sp"></span>
+        <button class="btn" id="csvW">${t("pr_export")}</button><button class="btn" id="bank">${t("pr_bank")}</button></div>
+      <div class="tbl-wrap ${editable ? "" : "locked"}"><table><thead id="whead"></thead><tbody id="wrows"></tbody><tfoot id="wfoot"></tfoot></table></div>`;
     const draw = () => {
+      const D = S.details;
+      $("#whead").innerHTML = `<tr><th>${t("col_emp")}</th><th class="n">${t("col_basic")}</th><th class="n">${t("col_allow")}</th><th class="n">${t("col_ot")}</th>${D ? '<th class="n">OT pay</th><th class="n">Gross</th><th class="n">EPF 8%</th><th class="n">APIT</th>' : ""}<th class="n">${t("col_loan")}</th><th class="n">${t("col_net")}</th>${D ? '<th class="n">EPF 12%</th><th class="n">ETF 3%</th>' : ""}</tr>`;
       $("#wrows").innerHTML = emps().map((e) => { const r = P.compute(e); return `<tr>
-        <td>${who(e, e.id + " · " + e.dept)}</td><td class="n">${f(r.basic)}</td>
-        <td class="n"><input class="cell" data-k="allowance" data-id="${e.id}" type="number" min="0" step="500" value="${e.allowance}" aria-label="Allowances for ${esc(e.name)}"></td>
-        <td class="n"><input class="cell" style="width:60px" data-k="otHours" data-id="${e.id}" type="number" min="0" value="${e.otHours}" aria-label="OT hours for ${esc(e.name)}"></td>
-        <td class="n">${f(r.ot)}</td><td class="n"><b>${f(r.gross)}</b></td><td class="n">${f(r.epf8)}</td><td class="n">${f(r.apit)}</td>
-        <td class="n"><input class="cell" data-k="loan" data-id="${e.id}" type="number" min="0" step="500" value="${e.loan}" aria-label="Loan for ${esc(e.name)}"></td>
-        <td class="n"><b style="color:var(--green-ink)">${f(r.net)}</b></td><td class="n">${f(r.epf12)}</td><td class="n">${f(r.etf3)}</td></tr>`; }).join("");
-      const t = totals();
-      $("#wfoot").innerHTML = `<tr><td>Total · ${emps().length} employees</td><td class="n">${f(t.basic)}</td><td class="n">${f(t.allowance)}</td><td></td><td class="n">${f(t.ot)}</td><td class="n">${f(t.gross)}</td><td class="n">${f(t.epf8)}</td><td class="n">${f(t.apit)}</td><td class="n">${f(t.loan)}</td><td class="n">${f(t.net)}</td><td class="n">${f(t.epf12)}</td><td class="n">${f(t.etf3)}</td></tr>`;
+        <td>${who(e, e.dept)}</td><td class="n">${f(r.basic)}</td>
+        <td class="n"><input class="cell" data-k="allowance" data-id="${e.id}" type="number" min="0" step="500" value="${e.allowance}" aria-label="${t("col_allow")} ${esc(e.name)}"></td>
+        <td class="n"><input class="cell" style="width:64px" data-k="otHours" data-id="${e.id}" type="number" min="0" value="${e.otHours}" aria-label="${t("col_ot")} ${esc(e.name)}"></td>
+        ${D ? `<td class="n">${f(r.ot)}</td><td class="n">${f(r.gross)}</td><td class="n">${f(r.epf8)}</td><td class="n">${f(r.apit)}</td>` : ""}
+        <td class="n"><input class="cell" data-k="loan" data-id="${e.id}" type="number" min="0" step="500" value="${e.loan}" aria-label="${t("col_loan")} ${esc(e.name)}"></td>
+        <td class="n"><b style="color:var(--green);font-size:1rem">${f(r.net)}</b></td>
+        ${D ? `<td class="n">${f(r.epf12)}</td><td class="n">${f(r.etf3)}</td>` : ""}</tr>`; }).join("");
+      const T2 = totals();
+      $("#wfoot").innerHTML = `<tr><td>${t("total")} · ${emps().length}</td><td class="n">${f(T2.basic)}</td><td class="n">${f(T2.allowance)}</td><td></td>${D ? `<td class="n">${f(T2.ot)}</td><td class="n">${f(T2.gross)}</td><td class="n">${f(T2.epf8)}</td><td class="n">${f(T2.apit)}</td>` : ""}<td class="n">${f(T2.loan)}</td><td class="n" style="color:var(--green)">${f(T2.net)}</td>${D ? `<td class="n">${f(T2.epf12)}</td><td class="n">${f(T2.etf3)}</td>` : ""}</tr>`;
       $$("input.cell").forEach((inp) => (inp.onchange = () => { emps().find((e) => e.id === inp.dataset.id)[inp.dataset.k] = Math.max(0, +inp.value || 0); draw(); }));
     };
     draw();
+    $("#det").onchange = (e) => { S.details = e.target.checked; draw(); };
     const adv = $("[data-adv]"), back = $("[data-back]");
-    const msgs = ["Attendance locked. Worksheet calculated", "Sent to the finance manager for approval", "Payroll approved", `Payslips emailed to ${emps().length} employees and the bank file is ready`];
-    if (adv) adv.onclick = () => { toast(msgs[co().stage]); co().stage++; VIEWS.payroll(); };
-    if (back) back.onclick = () => { co().stage = 1; toast("Worksheet reopened for edits"); VIEWS.payroll(); };
+    if (adv) adv.onclick = () => { toast("✓ " + t("pr_next" + co().stage)); co().stage++; VIEWS.payroll(); };
+    if (back) back.onclick = () => { co().stage = 1; VIEWS.payroll(); };
     $("#csvW").onclick = () => csv(`worksheet-${co().code}-${S.month}.csv`, [["ID", "Name", "Basic", "Allowances", "OT hrs", "OT pay", "Gross", "EPF 8%", "APIT", "Loan", "Net", "EPF 12%", "ETF 3%"], ...emps().map((e) => { const r = P.compute(e); return [e.id, e.name, r.basic, r.allowance, r.otHours, r.ot, r.gross, r.epf8, r.apit, r.loan, r.net, r.epf12, r.etf3]; })]);
     $("#bank").onclick = () => csv(`bank-transfer-${co().code}-${S.month}.csv`, [["Employee ID", "Name", "Bank", "Amount (LKR)", "Reference"], ...emps().map((e) => [e.id, e.name, e.bank, P.compute(e).net, `SAL ${S.month}`])]);
   };
@@ -272,7 +303,7 @@
         <button class="btn btn-p" id="emailAll" ${sent ? "" : "disabled"}>Re-send all</button></div>
       <div class="tbl-wrap"><table><thead><tr><th>Employee</th><th>Department</th><th class="n">Gross</th><th class="n">Deductions</th><th class="n">Net pay</th><th>Status</th><th></th></tr></thead><tbody>
       ${emps().map((e) => { const r = P.compute(e); return `<tr><td>${who(e)}</td><td>${esc(e.dept)}</td><td class="n">${f(r.gross)}</td><td class="n">${f(r.deductions)}</td><td class="n"><b>${f(r.net)}</b></td><td>${sent ? '<span class="pill p-green">Emailed</span>' : '<span class="pill p-gray">Draft</span>'}</td><td><button class="btn btn-s" data-slip="${e.id}">View</button></td></tr>`; }).join("")}</tbody></table></div>`;
-    $$("#lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; VIEWS.payslips(); }));
+    $$("#lang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; applyStatic(); go("payslips"); }));
     $$("[data-slip]").forEach((b) => (b.onclick = () => payslip(emps().find((e) => e.id === b.dataset.slip))));
     $("#emailAll").onclick = () => toast(`${emps().length} payslips queued for email`);
   };
@@ -298,7 +329,7 @@
     const render = () => {
       modal(`Payslip · ${esc(e.name)}`, `<div id="printArea">${slipHTML(e, S.lang, month)}</div>`,
         `<div class="seg" id="mlang">${[["en", "EN"], ["si", "සිං"], ["ta", "தமி"]].map(([k, v]) => `<button data-l="${k}" class="${S.lang === k ? "on" : ""}">${v}</button>`).join("")}</div><button class="btn btn-s" id="prt">Print / PDF</button>`);
-      $$("#mlang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; render(); }));
+      $$("#mlang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; applyStatic(); render(); }));
       $("#prt").onclick = () => print();
     };
     render();
@@ -371,7 +402,7 @@
     const mine = LEAVE_REQ.filter((x) => x.emp === e.id);
     $("#view").innerHTML = `<h2 style="margin:0 0 4px;font-size:1.5rem">Hi ${esc(e.name.split(" ")[0])} 👋</h2><p style="color:var(--muted);margin:0 0 18px">${esc(e.title)} · Ceylon Leaf Exports</p>
       <div class="grid g3" style="margin-bottom:16px">
-        <div class="box stat" style="background:linear-gradient(160deg,#0F172A,#1E3A8A);color:#fff;border:0"><span style="color:#BFDBFE">Net pay · ${monthName(S.month)}</span><b>LKR ${f(r.net)}</b><button class="btn btn-a btn-s" id="vs" style="margin-top:8px">View payslip</button></div>
+        <div class="box stat" style="background:linear-gradient(160deg,#8E1F2F,#5E1320);color:#fff;border:0"><span style="color:#F6D9DD">Net pay · ${monthName(S.month)}</span><b>LKR ${f(r.net)}</b><button class="btn btn-a btn-s" id="vs" style="margin-top:8px">View payslip</button></div>
         <div class="box stat"><span>Annual leave left</span><b>${e.leave.annual} days</b><small style="color:var(--muted)">Casual ${e.leave.casual} · Medical ${e.leave.medical}</small></div>
         <div class="box stat"><span>EPF contributed this year</span><b>LKR ${f((r.epf8 + r.epf12) * 12)}</b><small style="color:var(--muted)">Employee 8% + employer 12%</small></div></div>
       <div class="grid g2"><div class="box"><h3>Request time off</h3><form class="form" id="lf">
@@ -419,9 +450,11 @@
     go(NAV[role].some((n) => n[0] === want) ? want : role === "admin" ? "overview" : "me");
   }
   $("#coSwitch").innerHTML = COMPANIES.map((c) => `<option value="${c.id}">${esc(c.short)}</option>`).join("");
-  $("#coSwitch").onchange = (e) => { S.co = e.target.value; go(S.view); toast(`Switched to ${co().name}`); };
+  $("#coSwitch").onchange = (e) => { S.co = e.target.value; go(S.view); toast(co().name); };
   $("#month").innerHTML = MONTHS.map((m) => `<option value="${m}" ${m === S.month ? "selected" : ""}>${monthName(m)}</option>`).join("");
   $("#month").onchange = (e) => { S.month = e.target.value; go(S.view); };
+  $$(".tlang button").forEach((b) => (b.onclick = () => { S.lang = b.dataset.l; applyStatic(); if (S.role) go(S.view); }));
+  applyStatic();
   $$(".role").forEach((b) => (b.onclick = () => start(b.dataset.role)));
   $("#logout").onclick = (e) => { e.preventDefault(); location.hash = ""; $("#shell").classList.add("hidden"); $("#login").classList.remove("hidden"); };
   $("#burger").onclick = () => $("#side").classList.toggle("open");
